@@ -28,6 +28,59 @@ Item {
     // Fondo del escritorio para el cristal (lo pone Main).
     property var backdrop: null
     readonly property bool expanded: hover.containsMouse || holdOpen || calendarOpen
+
+    // Modo ventana completa: si la app activa está en pantalla completa o maximizada, la píldora se esconde y deja un brillo.
+    readonly property bool autoHide: fsCount > 0
+    property int fsCount: 0
+    // Puntero cerca: sobre la píldora o en la franja inferior de la pantalla (la marca Main.qml).
+    property bool stripNear: false
+    readonly property bool pointerNear: hover.containsMouse || stripNear
+    // Se mantiene visible mientras el puntero está cerca, y un poco más al salir.
+    property bool autoShown: false
+    // Abierto desde el lanzador: no se esconde.
+    property bool keepOpen: false
+    readonly property bool revealed: !autoHide || autoShown || holdOpen || calendarOpen || keepOpen
+    readonly property real hiddenOffset: height + 40
+
+    onPointerNearChanged: {
+        if (pointerNear) {
+            hideTimer.stop();
+            autoShown = true;
+        } else {
+            hideTimer.restart();
+        }
+    }
+    Timer {
+        id: hideTimer
+        interval: 700
+        onTriggered: pill.autoShown = false
+    }
+
+    // Cuenta las apps en pantalla completa (sin minimizar).
+    function recountFullscreen() {
+        let n = 0;
+        for (let i = 0; i < fsProbe.count; i++) {
+            const d = fsProbe.itemAt(i);
+            if (d && d.isFull && !d.isMin)
+                n++;
+        }
+        fsCount = n;
+    }
+    Repeater {
+        id: fsProbe
+        model: tasks
+        delegate: Item {
+            // Los roles del modelo llevan mayúscula: se leen con model.<rol>.
+            // Cuenta si la app activa está en pantalla completa o maximizada (no las del fondo).
+            readonly property bool isFull: (model.IsFullScreen === true || model.IsMaximized === true) && model.IsActive === true
+            readonly property bool isMin: model.IsMinimized === true
+            visible: false
+            onIsFullChanged: pill.recountFullscreen()
+            onIsMinChanged: pill.recountFullscreen()
+            Component.onCompleted: pill.recountFullscreen()
+        }
+        onItemRemoved: pill.recountFullscreen()
+    }
     property real pointerX: -1
     // Tamaño fijo de los iconos; solo crecen con el efecto magnético del hover.
     readonly property real iconSize: Kirigami.Units.iconSizes.large
@@ -57,6 +110,12 @@ Item {
     width: implicitWidth
     // Duración única para expandir y contraer: el ancho se anima (antes saltaba de golpe).
     Behavior on width { NumberAnimation { duration: Timing.pillWidthMs; easing.type: Easing.OutCubic } }
+
+    // Desliza la píldora hacia abajo (fuera de la pantalla) y de vuelta.
+    transform: Translate {
+        y: pill.revealed ? 0 : pill.hiddenOffset
+        Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+    }
 
     // Anclados: se guardan en la configuración del applet.
     // La configuración puede llegar como lista o como texto separado por comas: se normaliza a lista.
