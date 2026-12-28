@@ -19,7 +19,7 @@ Window {
     height: 360
 
     LayerShell.Window.anchors: LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
-    LayerShell.Window.layer: LayerShell.Window.LayerTop
+    LayerShell.Window.layer: LayerShell.Window.LayerOverlay
     // 0: la barra flota sobre las ventanas maximizadas en vez de reservarles un hueco abajo.
     LayerShell.Window.exclusionZone: 0
     LayerShell.Window.scope: "dynamicmenu"
@@ -47,6 +47,9 @@ Window {
         onWidthChanged: bar.updateMask()
         onHeightChanged: bar.updateMask()
         onYChanged: bar.updateMask()
+        keepOpen: launcher.visible
+        onRevealedChanged: bar.updateMask()
+        onAutoHideChanged: bar.updateMask()
         onHoldOpenChanged: {
             bar.updateMask();
             if (island.holdOpen)
@@ -56,10 +59,54 @@ Window {
 
     // Zona que recibe el ratón: la píldora, o toda la ventana mientras hay un menú abierto.
     function updateMask() {
-        if (island.holdOpen)
+        if (island.holdOpen) {
             barMask.apply(bar, 0, 0, bar.width, bar.height);
-        else
+        } else if (island.autoHide && !island.revealed) {
+            // Escondida: solo la franja inferior, para que el puntero pueda hacerla salir.
+            barMask.apply(bar, island.x, bar.height - stripHover.height, island.width, stripHover.height);
+        } else if (island.autoHide) {
+            // Visible en modo ventana completa: la píldora y el hueco hasta el borde inferior.
+            barMask.apply(bar, island.x, island.y, island.width, island.height + bar.bottomGap);
+        } else {
             barMask.apply(bar, island.x, island.y, island.width, island.height);
+        }
+    }
+
+    // Franja inferior: con la barra escondida, el puntero aquí la hace salir.
+    MouseArea {
+        id: stripHover
+        x: island.x
+        y: bar.height - height
+        width: island.width
+        height: 6
+        hoverEnabled: true
+        onContainsMouseChanged: island.stripNear = containsMouse
+    }
+
+    // Brillo en el borde inferior mientras la barra está escondida (con la animación de aparición).
+    readonly property bool glowShown: island.autoHide && !island.revealed
+    Rectangle {
+        id: glowHalo
+        x: island.x
+        y: bar.height - height
+        width: island.width
+        height: 26
+        opacity: bar.glowShown ? 0.55 : 0
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 1.0; color: "#BF40FA" }
+        }
+        Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+    }
+    Rectangle {
+        id: glowCore
+        x: island.x + Math.round(island.width * 0.2)
+        y: bar.height - height
+        width: Math.round(island.width * 0.6)
+        height: 2
+        color: "#E3D9FC"
+        opacity: bar.glowShown ? 0.9 : 0
+        Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
     }
 
     Component.onCompleted: {
