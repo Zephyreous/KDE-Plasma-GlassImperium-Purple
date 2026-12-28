@@ -29,7 +29,7 @@ Item {
     property var backdrop: null
     readonly property bool expanded: hover.containsMouse || holdOpen || calendarOpen
 
-    // Modo ventana completa: si una app está en pantalla completa, la píldora se esconde y deja un brillo.
+    // Modo ventana completa: si la app activa está en pantalla completa o maximizada, la píldora se esconde y deja un brillo.
     readonly property bool autoHide: fsCount > 0
     property int fsCount: 0
     // Puntero cerca: sobre la píldora o en la franja inferior de la pantalla (la marca Main.qml).
@@ -71,7 +71,8 @@ Item {
         model: tasks
         delegate: Item {
             // Los roles del modelo llevan mayúscula: se leen con model.<rol>.
-            readonly property bool isFull: model.IsFullScreen === true
+            // Cuenta si la app activa está en pantalla completa o maximizada (no las del fondo).
+            readonly property bool isFull: (model.IsFullScreen === true || model.IsMaximized === true) && model.IsActive === true
             readonly property bool isMin: model.IsMinimized === true
             visible: false
             onIsFullChanged: pill.recountFullscreen()
