@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "org.glassimperium.liquidribbon",
+        "Name": "GlassImperium Liquid Ribbon",
+        "Description": "Cinta de cristal líquido animada sobre fondo negro (tema GlassImperium Purple).",
+        "Authors": [ { "Name": "Zephyreous" } ],
+        "License": "GPL-2.0-or-later",
+        "Version": "1.0",
+        "ServiceTypes": [ "Plasma/Wallpaper" ]
+    },
+    "KPackageStructure": "Plasma/Wallpaper"
+}

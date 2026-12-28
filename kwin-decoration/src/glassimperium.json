@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Id": "org.kde.glassimperium",
+        "Name": "GlassImperium",
+        "Description": "Decoración de ventanas en cristal, paleta GlassImperium Purple",
+        "License": "GPL-2.0-or-later",
+        "Version": "0.6.0"
+    },
+    "X-KDE-ServiceTypes": ["org.kde.kdecoration3"]
+}

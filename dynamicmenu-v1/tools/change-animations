@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Abre animations.json en nano; al guardar y cerrar, regenera qml/Timing.js, recompila,
+# instala y reinicia DynamicMenu para aplicar los cambios.
+set -u
+# La carpeta del proyecto se toma de la ubicación de este script (no de una ruta fija).
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+BUILD="${XDG_CACHE_HOME:-$HOME/.cache}/glassimperium/dynamicmenu-build"
+FILE="$REPO/animations.json"
+
+# Primera vez: configura la compilación en la caché del usuario.
+if [ ! -f "$BUILD/CMakeCache.txt" ]; then
+    cmake -S "$REPO" -B "$BUILD" -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DCMAKE_BUILD_TYPE=RelWithDebInfo || exit 1
+fi
+
+nano "$FILE"
+
+# Valida el JSON antes de compilar; si está roto, no se aplica nada.
+if ! python3 -I -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$FILE"; then
+    echo "animations.json tiene un error de sintaxis. Vuelve a ejecutar change-animations para corregirlo."
+    exit 1
+fi
+
+python3 -I "$REPO/tools/apply-animations.py" --kwin || { echo "No se pudo generar Timing.js"; exit 1; }
+
+if ! (cd "$BUILD" && cmake --build . -j4 && cmake --install .); then
+    echo "Falló la compilación o la instalación."
+    exit 1
+fi
+
+pkill -x dynamicmenu
+sleep 2
+nohup "$HOME/.local/bin/dynamicmenu" >/dev/null 2>&1 &
+echo "Animaciones aplicadas y DynamicMenu reiniciado."

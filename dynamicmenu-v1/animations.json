@@ -1,0 +1,53 @@
+{
+  "_como_usar": "Edita solo los valores de \"ms\" (milisegundos). Luego ejecuta: change-animations (o python3 tools/apply-animations.py --kwin y recompila).",
+  "durations": {
+    "appsRevealMs": {
+      "ms": 360,
+      "descripcion": "Duración de la animación con que aparecen las apps al expandir la píldora (ancho y opacidad)."
+    },
+    "appsHideMs": {
+      "ms": 240,
+      "descripcion": "Duración con que las apps desaparecen al contraer la píldora (ancho y opacidad)."
+    },
+    "appsRevealDelayMs": {
+      "ms": 160,
+      "descripcion": "Espera tras expandir la píldora antes de empezar a mostrar las apps. No es la duración de la animación."
+    },
+    "statusRevealDelayMs": {
+      "ms": 220,
+      "descripcion": "Espera tras expandir antes de mostrar los iconos de sistema (Wi-Fi, volumen, Bluetooth). No es la duración."
+    },
+    "pillWidthMs": {
+      "ms": 300,
+      "descripcion": "Duración con que la píldora cambia de ancho al expandirse o contraerse."
+    },
+    "statusFadeMs": {
+      "ms": 360,
+      "descripcion": "Duración con que aparecen o desaparecen los iconos de sistema (ancho y opacidad)."
+    },
+    "scaleMs": {
+      "ms": 180,
+      "descripcion": "Duración del efecto magnético: el icono crece al pasar el cursor y vuelve a su tamaño al salir."
+    },
+    "dragReleaseMs": {
+      "ms": 240,
+      "descripcion": "Duración con que una app soltada se desliza hasta su nuevo lugar."
+    },
+    "reflowMs": {
+      "ms": 140,
+      "descripcion": "Duración con que las demás apps se desplazan para dejar hueco al reordenar."
+    },
+    "reorderLockMs": {
+      "ms": 300,
+      "descripcion": "Tiempo mínimo entre dos reordenamientos mientras arrastras. Evita que una app salte varias posiciones de golpe."
+    },
+    "borderFadeMs": {
+      "ms": 200,
+      "descripcion": "Duración con que cambia el color del borde de la píldora al expandirse."
+    },
+    "minimizeMs": {
+      "ms": 80,
+      "descripcion": "Duración de la animación de minimizar (Magic Lamp de KWin). Se aplica con --kwin."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Description": "Plasma style GlassImperium Purple: paleta morada y negra con paneles translúcidos.",
+        "EnabledByDefault": false,
+        "Id": "GlassImperium",
+        "License": "GPL",
+        "Name": "GlassImperium",
+        "Version": "0.5.0",
+        "Website": ""
+    },
+    "X-Plasma-API": "5.0"
+}
